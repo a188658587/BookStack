@@ -215,6 +215,11 @@ class SearchOptions
             }
 
             $becomeExact = (strpbrk($searchTerm, $indexDelimiters) !== false);
+            // CJK text has no word boundaries so the prefix-based search index won't find
+            // mid-phrase matches; treat as exact (substring) search instead.
+            if (!$becomeExact) {
+                $becomeExact = (bool) preg_match('/[\x{2E80}-\x{2EFF}\x{2F00}-\x{2FDF}\x{3000}-\x{303F}\x{3040}-\x{309F}\x{30A0}-\x{30FF}\x{3100}-\x{312F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{FF00}-\x{FFEF}\x{AC00}-\x{D7AF}]/u', $searchTerm);
+            }
             $parsed[$becomeExact ? 'exacts' : 'terms'][] = $searchTerm;
         }
 
